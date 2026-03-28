@@ -1,0 +1,35 @@
+name: Build macOS Release
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Protobuf
+        run: brew install protobuf
+
+      - name: Build release binaries
+        env:
+          PROTOC: /opt/homebrew/bin/protoc
+        run: |
+          cargo build --release -p minotari_node -p minotari_miner --features tari_core/sqlite_bundled
+
+      - name: Package binaries
+        run: |
+          mkdir -p release-bundle
+          cp target/release/minotari_node target/release/minotari_miner release-bundle/
+          cd release-bundle
+          tar czf ../TariVision-v1.0.0-macos-arm64.tar.gz .
+
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload v1.0.0 TariVision-v1.0.0-macos-arm64.tar.gz --repo ${{ github.repository }} --clobber
