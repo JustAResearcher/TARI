@@ -12,8 +12,8 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Install Protobuf
-        run: brew install protobuf
+      - name: Install dependencies
+        run: brew install protobuf automake autoconf libtool
 
       - name: Build release binaries
         env:
