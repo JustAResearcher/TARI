@@ -3,6 +3,9 @@ name: Build macOS Release
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-macos:
     runs-on: macos-latest
@@ -33,3 +36,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release upload v1.0.0 TariVision-v1.0.0-macos-arm64.tar.gz --repo ${{ github.repository }} --clobber
+
+      - name: Upload artifact as backup
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TariVision-macos-arm64
+          path: TariVision-v1.0.0-macos-arm64.tar.gz
